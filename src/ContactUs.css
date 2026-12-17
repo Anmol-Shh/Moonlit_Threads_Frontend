@@ -13,19 +13,33 @@ height:180px;
 
 .demo-header h1 {
     font-family:Futura;
-    font-size: 3.2rem;
+    font-size: 2.2rem; /* Smaller font for mobile */
     font-weight: 600;
     margin-bottom:20px;
 }
+
+@media (min-width: 768px) {
+    .demo-header h1 {
+        font-size: 3.2rem;
+    }
+}
+
 .demo-header p{
     letter-spacing:0.5px;
-    font-size: 1.2rem;
+    font-size: 1rem; /* Smaller font for mobile */
     font-family:futura;
+    padding: 0 10px;
+}
+
+@media (min-width: 768px) {
+    .demo-header p {
+        font-size: 1.2rem;
+    }
 }
 
 .demo-form {
     background:white ;
-    padding: 2rem; /* Reduced padding for mobile */
+    padding: 1.5rem; /* Reduced padding for mobile */
     /* border-radius: 20px; */
     /* border: 2px solid #070707; */
     width: 100%; /* Responsive width */
@@ -53,8 +67,15 @@ height:180px;
 
 .form-row {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column; /* Stack vertically on mobile */
     gap: 10px;
+}
+
+@media (min-width: 768px) {
+    .form-row {
+        flex-direction: row; /* Side by side on desktop */
+        justify-content: space-between;
+    }
 }
 
 .form-row .form-group {
@@ -66,7 +87,7 @@ height:180px;
     margin-right: 0;
 }
 
-label {
+.book-a-demo label {
     display: block;
     margin-bottom: 5px;
     font-weight: bold;
@@ -75,8 +96,8 @@ label {
     color: #4c4c4c;
 }
 
-input,
-select {
+.book-a-demo input,
+.book-a-demo select {
     width: 100%;
     padding: 5px;
     border: 1px solid #6a6a6a;

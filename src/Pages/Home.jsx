@@ -1,9 +1,8 @@
-import React, { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import Header from "../components/Header";
 import "../index.css";
 import MainImg from "../assets/img1.avif";
-import { useNavigate } from "react-router";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import blaze1 from "../assets/blaze1prim.jpg";
 import blaze2 from "../assets/blaze2.jpg";
 import blaze4 from "../assets/blaze4.webp";
@@ -21,34 +20,18 @@ import Footer from "../components/Footer.jsx";
 gsap.registerPlugin(ScrollTrigger);
 
 const Home = () => {
-  const bg1 = useRef(null);
+  const navigate = useNavigate();
   const img_container = useRef(null);
   const img = useRef(null);
   const text1 = useRef(null);
   const text2 = useRef(null);
-  const colWomen = useRef(null);
-  const redirectFrag = () => {
-    navigate("/Fragrance");
-  };
-  const redirectLatest = () => {
-    navigate("/Latest");
-  };
-  const redirectCont = () => {
-    navigate("/ContactUs");
-  };
 
   useLayoutEffect(() => {
-    let ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: bg1.current,
-        pin: bg1.current,
-        pinSpacing: false,
-        start: "top top",
-        endTrigger: ".last",
-        end: "bottom bottom",
-      });
+    const ctx = gsap.context(() => {
+      if (!img_container.current || !img.current || !text1.current || !text2.current) {
+        return;
+      }
 
-      // Creating timeline for image zoom and text animations
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: img_container.current,
@@ -59,74 +42,67 @@ const Home = () => {
         },
       });
 
-      // First half: image zooms in
       tl.to(img.current, { transform: "translateZ(200px)", duration: 1.5 })
-
-        // Midway: text animations trigger
-        .to(text1.current, { y: -800, duration: 1 }, "-=0.9") // Starts in the middle of zoom
+        .to(text1.current, { y: -800, duration: 1 }, "-=0.9")
         .to(text2.current, { y: -800, duration: 1 }, "-=1");
     });
 
     return () => ctx.revert();
   }, []);
 
-  useLayoutEffect(() => {
-    let ctx = gsap.context(() => {
-      // Pin the image section
-      ScrollTrigger.create({
-        trigger: colWomen.current,
-        pin: colWomen.current,
-        start: "top top",
-        end: "bottom bottom",
-      });
-    });
-
-    return () => ctx.revert();
-  }, []);
-
-  const navigate = useNavigate();
-
-  const RedirectHome = () => {
-    navigate("/products"); // Navigate to Home page on logo click
-    e.preventDefault();
-  };
-  const RedirectMen = () => {
-    navigate("/shop/men"); // Navigate to Men Categories page on logo click
-    e.preventDefault();
-  };
-  const RedirectWomen = () => {
-    navigate("/shop/women"); // Navigate to Women Categories page on logo click
-    e.preventDefault();
-  };
-
   return (
     <>
-      <div className="w-screen">
+      <div className="w-full overflow-x-hidden">
         <Header />
-        <main>
-          <img className="w-screen" src={MainImg} alt="Logo" />
+
+        {/* Hero Section */}
+        <main className="relative">
+          <img
+            className="w-full h-[65vh] md:h-[85vh] object-cover object-top"
+            src={MainImg}
+            alt="Moonlit Threads Editorial"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end items-center text-center px-6 pb-10 md:pb-14">
+            <p className="text-xs md:text-sm uppercase tracking-[0.3em] text-[#e1d9d2]/90 mb-2 font-[futura]">
+              Autumn · Winter Atelier
+            </p>
+            <h1 className="text-3xl sm:text-5xl md:text-6xl text-white font-[Eu] tracking-wide mb-6">
+              Elevated Outerwear &amp; Scents
+            </h1>
+            <div className="flex flex-wrap justify-center gap-4">
+              <button
+                onClick={() => navigate("/shop")}
+                className="px-7 py-3 rounded-full bg-[#e1d9d2] text-[#321e12] text-sm uppercase tracking-wider font-[futura] hover:bg-white transition-colors"
+              >
+                Shop Collection
+              </button>
+              <button
+                onClick={() => navigate("/Latest")}
+                className="px-7 py-3 rounded-full border border-[#e1d9d2] text-[#e1d9d2] text-sm uppercase tracking-wider font-[futura] hover:bg-[#e1d9d2] hover:text-[#321e12] transition-colors"
+              >
+                Latest Drops
+              </button>
+            </div>
+          </div>
         </main>
 
-        <section className="section-2 w-screen">
-          <div className="flex flex-col md:flex-row justify-between gap-4 ml-4 mr-4 h-auto">
+        {/* Featured Categories */}
+        <section className="section-2 w-full">
+          <div className="w-full flex justify-center">
+            <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {/* Shop Section */}
             <div className="article-blaze">
-              <Link className="link" to="/products">
-                MEN & WOMEN
+              <Link className="link" to="/shop">
+                MEN &amp; WOMEN
               </Link>
-              <div onClick={redirectLatest} className="image-container">
-                <img
-                  className="default-image"
-                  src={blaze1}
-                  alt="Blaze Section"
-                />
-                <img
-                  className="hover-image"
-                  src={blaze1Sec}
-                  alt="Blaze Section (hover)"
-                />
+              <div
+                onClick={() => navigate("/Latest")}
+                className="image-container cursor-pointer"
+              >
+                <img className="default-image" src={blaze1} alt="Latest Drops" />
+                <img className="hover-image" src={blaze1Sec} alt="Latest Drops hover" />
                 <div className="overlay">
-                  <div className="overlay-text">Latest Drops</div>
+                  <div className="overlay-text">Latest Drops →</div>
                 </div>
               </div>
             </div>
@@ -136,104 +112,104 @@ const Home = () => {
               <Link className="link" to="/ContactUs">
                 CONTACT US
               </Link>
-              <div onClick={redirectCont} className="image-container">
-                <img
-                  className="default-image"
-                  src={blaze2}
-                  alt="Blaze Section"
-                />
-                <img
-                  className="hover-image"
-                  src={blaze2Sec}
-                  alt="Blaze Section (hover)"
-                />
+              <div
+                onClick={() => navigate("/ContactUs")}
+                className="image-container cursor-pointer"
+              >
+                <img className="default-image" src={blaze2} alt="Contact Us" />
+                <img className="hover-image" src={blaze2Sec} alt="Contact Us hover" />
                 <div className="overlay">
-                  <div className="overlay-text">Contact Us</div>
+                  <div className="overlay-text">Client Services →</div>
                 </div>
               </div>
             </div>
 
-            {/* About Section */}
+            {/* Fragrance Section */}
             <div className="article-blaze">
               <Link className="link" to="/fragrance">
                 FRAGRANCE
               </Link>
-              <div onClick={redirectFrag} className="image-container">
-                <img
-                  className="default-image"
-                  src={blaze4}
-                  alt="Blaze Section"
-                />
-                <img
-                  className="hover-image"
-                  src={blaze4Sec}
-                  alt="Blaze Section (hover)"
-                />
+              <div
+                onClick={() => navigate("/fragrance")}
+                className="image-container cursor-pointer"
+              >
+                <img className="default-image" src={blaze4} alt="Fragrance" />
+                <img className="hover-image" src={blaze4Sec} alt="Fragrance hover" />
                 <div className="overlay">
-                  <div className="overlay-text">Fragrance</div>
+                  <div className="overlay-text">Fragrance →</div>
                 </div>
               </div>
             </div>
           </div>
+          </div>
         </section>
 
+        {/* Editorial Zoom */}
         <div className="section-3main">
           <section
             ref={img_container}
-            className="section-3 perspective mt-16 flex justify-center h-screen w-screen items-center "
+            className="section-3 perspective mt-16 flex justify-center h-screen items-center relative"
           >
-            <img ref={img} className="image w-full h-full object-cover" src={zoomImg} alt="" />
-            <div className="slide-image absolute text-white flex flex-col items-center justify-center">
+            <img ref={img} className="image w-full h-full object-cover" src={zoomImg} alt="Runway" />
+            <div className="absolute inset-0 bg-black/45 pointer-events-none" />
+            <div className="slide-image absolute text-white flex flex-col items-center justify-center px-4 text-center z-10">
               <h1
                 ref={text1}
                 className="text-[40px] md:text-[100px] leading-tight"
               >
-                <span className="text-stroke">There's</span> Lot More
+                <span className="text-stroke">There&apos;s</span> a Lot More
               </h1>
-              <p ref={text2} className="opacity-50 text-[20px] text-center">
+              <p ref={text2} className="opacity-85 text-[20px] text-center">
                 To meet your Luxurious Temptations
               </p>
             </div>
           </section>
         </div>
-        <div id="collections" className="">
-          <div>
+
+        {/* Collections */}
+        <div id="collections">
+          <div
+            onClick={() => navigate("/Latest")}
+            className="relative cursor-pointer group overflow-hidden"
+          >
             <img
-              className="cols-image w-full h-[70vh] md:h-screen object-cover"
+              className="cols-image w-full h-[70vh] md:h-screen object-cover object-top transition-transform duration-700 group-hover:scale-105"
               src={collection1}
-              alt=""
+              alt="Winter Drop"
             />
-            <div className="main-img text-overlay absolute top-1/3 w-full text-white text-[50px] md:text-[150px]">
+            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
+            <div className="main-img text-overlay absolute top-1/3 w-full text-white text-[50px] md:text-[130px] pointer-events-none">
               Winter Drop
             </div>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2">
-            <div className="relative">
+            <div
+              onClick={() => navigate("/shop/women")}
+              className="relative cursor-pointer group overflow-hidden"
+            >
               <img
-                className="cols-image w-full h-full object-cover"
+                className="cols-image w-full h-[65vh] md:h-[80vh] object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 src={collection2}
-                alt=""
-                onClick={RedirectWomen}
+                alt="Women's Collection"
               />
-              <div
-                onClick={RedirectWomen}
-                className="grid-img absolute top-0 w-full text-center text-white text-2xl"
-              >
-                Women's Collection
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/85 transition-colors" />
+              <div className="absolute bottom-8 left-0 right-0 text-center text-white font-[futura] text-3xl md:text-5xl tracking-wide pointer-events-none">
+                Women&apos;s Collection
               </div>
             </div>
-            <div className="relative">
+            <div
+              onClick={() => navigate("/shop/men")}
+              className="relative cursor-pointer group overflow-hidden"
+            >
               <img
-                className="cols-image w-full h-full object-cover"
-                onClick={RedirectMen}
+                className="cols-image w-full h-[65vh] md:h-[80vh] object-cover object-top transition-transform duration-700 group-hover:scale-105"
                 src={collection3}
-                alt=""
+                alt="Men's Collection"
               />
-              <div
-                onClick={RedirectMen}
-                className="grid-img absolute top-0 w-full text-center text-white text-2xl"
-              >
-                Men's Collection
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/85 transition-colors" />
+              <div className="absolute bottom-8 left-0 right-0 text-center text-white font-[futura] text-3xl md:text-5xl tracking-wide pointer-events-none">
+                Men&apos;s Collection
               </div>
             </div>
           </div>

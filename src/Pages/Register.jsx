@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import axios from 'axios';
 
 const Register = () => {
@@ -8,7 +8,7 @@ const Register = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/register`, { username, password });
+            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/register`, { username, password });
             alert('User registered successfully');
         } catch (error) {
             console.error('Registration error:', error);

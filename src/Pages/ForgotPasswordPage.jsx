@@ -9,12 +9,16 @@ const ForgotPasswordPage = () => {
   const [email, setEmail] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const { isLoading, forgotPassword } = useAuthStore();
+  const { isLoading, error, forgotPassword } = useAuthStore();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await forgotPassword(email);
-    setIsSubmitted(true);
+    try {
+      await forgotPassword(email);
+      setIsSubmitted(true);
+    } catch {
+      // Error state is displayed from authStore
+    }
   };
 
   return (
@@ -49,6 +53,10 @@ const ForgotPasswordPage = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
+
+              {error && (
+                <p className="text-red-700 text-sm text-center">{error}</p>
+              )}
 
               <motion.button
                 whileHover={{ scale: 1.02 }}

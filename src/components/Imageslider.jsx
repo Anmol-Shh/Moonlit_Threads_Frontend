@@ -1,4 +1,4 @@
-import React from 'react';
+import { useRef } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 // Import Swiper styles (optional)
@@ -39,3 +39,5 @@ const MySwiper = () => {
     </div>
   );
 };
+
+export default MySwiper;

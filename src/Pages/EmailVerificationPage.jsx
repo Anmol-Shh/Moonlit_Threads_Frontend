@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuthStore } from "../store/authStore";
@@ -12,63 +12,66 @@ const EmailVerificationPage = () => {
 	const { error, isLoading, verifyEmail } = useAuthStore();
 
 	const handleChange = (index, value) => {
+		const sanitized = value.replace(/\D/g, "");
 		const newCode = [...code];
 
-		// Handle pasted content
-		if (value.length > 1) {
-			const pastedCode = value.slice(0, 6).split("");
+		if (sanitized.length > 1) {
+			const pastedCode = sanitized.slice(0, 6).split("");
 			for (let i = 0; i < 6; i++) {
 				newCode[i] = pastedCode[i] || "";
 			}
 			setCode(newCode);
 
-			// Focus on the last non-empty input or the first empty one
 			const lastFilledIndex = newCode.findLastIndex((digit) => digit !== "");
 			const focusIndex = lastFilledIndex < 5 ? lastFilledIndex + 1 : 5;
-			inputRefs.current[focusIndex].focus();
+			inputRefs.current[focusIndex]?.focus();
 		} else {
-			newCode[index] = value;
+			newCode[index] = sanitized;
 			setCode(newCode);
 
-			// Move focus to the next input field if value is entered
-			if (value && index < 5) {
-				inputRefs.current[index + 1].focus();
+			if (sanitized && index < 5) {
+				inputRefs.current[index + 1]?.focus();
 			}
 		}
 	};
 
 	const handleKeyDown = (index, e) => {
 		if (e.key === "Backspace" && !code[index] && index > 0) {
-			inputRefs.current[index - 1].focus();
+			inputRefs.current[index - 1]?.focus();
 		}
 	};
+
+	const submitVerification = useCallback(
+		async (verificationCode) => {
+			try {
+				await verifyEmail(verificationCode);
+				toast.success("Email verified successfully");
+				navigate("/");
+			} catch {
+				// Error state is shown from authStore
+			}
+		},
+		[verifyEmail, navigate]
+	);
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
-		const verificationCode = code.join("");
-		try {
-			await verifyEmail(verificationCode);
-			navigate("/");
-			toast.success("Email verified successfully");
-		} catch (error) {
-			console.log(error);
-		}
+		await submitVerification(code.join(""));
 	};
 
-	// Auto submit when all fields are filled
 	useEffect(() => {
 		if (code.every((digit) => digit !== "")) {
-			handleSubmit(new Event("submit"));
+			submitVerification(code.join(""));
 		}
-	}, [code]);
+	}, [code, submitVerification]);
 
 	return (
-		<div className='max-w-md w-full bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl shadow-xl overflow-hidden'>
+		<div className='min-h-screen flex items-center justify-center bg-[#321e12] p-4'>
 			<motion.div
 				initial={{ opacity: 0, y: -50 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.5 }}
-				className='bg-gray-800 bg-opacity-50 backdrop-filter backdrop-blur-xl rounded-2xl shadow-2xl p-8 w-full max-w-md'
+				className='bg-gray-800 bg-opacity-70 backdrop-filter backdrop-blur-xl rounded-2xl shadow-2xl p-8 w-full max-w-md'
 			>
 				<h2 className='text-3xl font-bold mb-6 text-center bg-gradient-to-r from-green-400 to-emerald-500 text-transparent bg-clip-text'>
 					Verify Your Email
@@ -82,7 +85,8 @@ const EmailVerificationPage = () => {
 								key={index}
 								ref={(el) => (inputRefs.current[index] = el)}
 								type='text'
-								maxLength='6'
+								inputMode='numeric'
+								maxLength={6}
 								value={digit}
 								onChange={(e) => handleChange(index, e.target.value)}
 								onKeyDown={(e) => handleKeyDown(index, e)}
@@ -105,4 +109,5 @@ const EmailVerificationPage = () => {
 		</div>
 	);
 };
+
 export default EmailVerificationPage;

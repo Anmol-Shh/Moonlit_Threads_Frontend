@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import '../textslider.css'
 import collection1 from '../assets/collectionsBurberry.webp';

@@ -1,11 +1,14 @@
-import React, {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import CustomLoadingScreen from '../components/LoadingScreen';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+
 const Latest = () => {
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
   // Directly use the S3 URL (ensure CORS is configured on S3)
   const MenvideoUrl = 'https://latestdrop.s3.ap-south-1.amazonaws.com/LatestMainVid/LatestDropMen.mp4';
   const WomenvideoUrl = 'https://latestdrop.s3.ap-south-1.amazonaws.com/LatestMainVid/LatestDropWomen.mp4';
@@ -13,29 +16,29 @@ const Latest = () => {
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/dropimages`);
-        setProducts(response.data.images || []); // Ensure we store an array
+        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/dropImages`);
+        setProducts(Array.isArray(response.data?.images) ? response.data.images : []);
       } catch (error) {
         console.error("Error fetching products:", error);
       } finally {
         setLoading(false);
       }
     };
-  
+
     fetchImages();
   }, []);
-  
-  const navigate = useNavigate();
-  const MenRedirect = () => {
-    navigate(`/shop/men`);
-    e.preventDefault(); 
-  }
-  const WomenRedirect = () => {
-    navigate(`/shop/women`);
-    e.preventDefault(); 
-  }
+
+  const MenRedirect = (e) => {
+    e?.preventDefault();
+    navigate('/shop/men');
+  };
+  const WomenRedirect = (e) => {
+    e?.preventDefault();
+    navigate('/shop/women');
+  };
+
   if (loading) {
-    return <div>Loading...</div>; 
+    return <CustomLoadingScreen />;
   }
 
   return (

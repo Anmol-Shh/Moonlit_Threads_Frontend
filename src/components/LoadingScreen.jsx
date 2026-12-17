@@ -1,5 +1,4 @@
 // LoadingScreen.jsx
-import React from 'react';
 import '../LoadingScreen.css'; // Optional: Custom styling
 
 const LoadingScreen = () => {
